@@ -12,7 +12,40 @@ import {
   Users 
 } from "lucide-react"
 
-export default function Home() {
+import { createClient } from "@/utils/supabase/server"
+import ContactForm from "@/components/ContactForm"
+
+export const dynamic = "force-dynamic"
+
+export default async function Home() {
+  // Fetch dynamic skills and leadership from Supabase
+  let dbSkills: any[] = []
+  let dbLeadership: any[] = []
+
+  try {
+    const supabase = await createClient()
+    
+    const { data: skillsData } = await supabase
+      .from("skills")
+      .select("*")
+      .order("display_order", { ascending: true })
+      
+    if (skillsData && skillsData.length > 0) {
+      dbSkills = skillsData
+    }
+
+    const { data: leadershipData } = await supabase
+      .from("leadership")
+      .select("*")
+      .order("display_order", { ascending: true })
+
+    if (leadershipData && leadershipData.length > 0) {
+      dbLeadership = leadershipData
+    }
+  } catch (error) {
+    console.error("Error fetching homepage dynamic data from Supabase:", error)
+  }
+
   // Static Career Milestones for Timeline
   const careerTimeline = [
     {
@@ -35,8 +68,8 @@ export default function Home() {
     }
   ]
 
-  // Categorized Technical Skills
-  const skillsCategories = [
+  // Categorized Technical Skills Fallback
+  const staticSkillsCategories = [
     {
       title: "Languages",
       icon: <Code className="w-4 h-4 text-emerald-500" />,
@@ -59,8 +92,8 @@ export default function Home() {
     }
   ]
 
-  // Leadership & Community items
-  const leadershipItems = [
+  // Leadership & Community items Fallback
+  const staticLeadershipItems = [
     {
       title: "Technical Mentorship",
       organization: "Community Dev Circle",
@@ -77,6 +110,47 @@ export default function Home() {
       description: "Leading daily standups, aligning cross-functional teams on product goals, and ensuring smooth sprint executions."
     }
   ]
+
+  // Resolve skills (dynamic vs static)
+  let skillsCategories = staticSkillsCategories
+  if (dbSkills.length > 0) {
+    const grouped: { [key: string]: string[] } = {}
+    dbSkills.forEach((skill) => {
+      const cat = skill.category || "Other"
+      if (!grouped[cat]) {
+        grouped[cat] = []
+      }
+      grouped[cat].push(skill.name)
+    })
+
+    const getCategoryIcon = (category: string) => {
+      const c = category.toLowerCase()
+      if (c.includes("lang")) return <Code className="w-4 h-4 text-emerald-500" />
+      if (c.includes("frame") || c.includes("ui") || c.includes("library") || c.includes("style")) {
+        return <Cpu className="w-4 h-4 text-emerald-500" />
+      }
+      if (c.includes("cloud") || c.includes("data") || c.includes("base") || c.includes("store")) {
+        return <Layers className="w-4 h-4 text-emerald-500" />
+      }
+      return <Wrench className="w-4 h-4 text-emerald-500" />
+    }
+
+    skillsCategories = Object.keys(grouped).map((cat) => ({
+      title: cat,
+      icon: getCategoryIcon(cat),
+      items: grouped[cat]
+    }))
+  }
+
+  // Resolve leadership (dynamic vs static)
+  const leadershipItems = dbLeadership.length > 0
+    ? dbLeadership.map((item) => ({
+        title: item.role,
+        organization: item.period ? `${item.organization} (${item.period})` : item.organization,
+        description: item.description
+      }))
+    : staticLeadershipItems
+
 
   return (
     <div className="w-full flex flex-col items-center">
@@ -255,72 +329,7 @@ export default function Home() {
 
           {/* Form */}
           <div className="md:col-span-2">
-            <form className="flex flex-col gap-5 w-full">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="name" className="text-xs font-mono font-medium text-zinc-500 dark:text-zinc-400">
-                    Your Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    required
-                    autoComplete="name"
-                    placeholder="Enter your name"
-                    className="border border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 rounded-lg p-3 text-sm outline-none focus:border-emerald-500 dark:focus:border-emerald-400 transition-colors"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="email" className="text-xs font-mono font-medium text-zinc-500 dark:text-zinc-400">
-                    Your Email
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    required
-                    autoComplete="email"
-                    placeholder="name@example.com"
-                    className="border border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 rounded-lg p-3 text-sm outline-none focus:border-emerald-500 dark:focus:border-emerald-400 transition-colors"
-                  />
-                </div>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="subject" className="text-xs font-mono font-medium text-zinc-500 dark:text-zinc-400">
-                  Subject
-                </label>
-                <input
-                  type="text"
-                  id="subject"
-                  name="subject"
-                  required
-                  placeholder="Collaboration request, hiring..."
-                  className="border border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 rounded-lg p-3 text-sm outline-none focus:border-emerald-500 dark:focus:border-emerald-400 transition-colors"
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="message" className="text-xs font-mono font-medium text-zinc-500 dark:text-zinc-400">
-                  Message
-                  <span className="text-zinc-300 dark:text-zinc-600"> (0/1000)</span>
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  required
-                  rows={5}
-                  placeholder="Hi, I would like to get in touch regarding..."
-                  className="border border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 rounded-lg p-3 text-sm outline-none focus:border-emerald-500 dark:focus:border-emerald-400 transition-colors resize-none"
-                />
-              </div>
-              <button
-                type="button"
-                className="w-full h-12 flex items-center justify-center gap-2 rounded-lg bg-zinc-900 text-zinc-50 dark:bg-zinc-50 dark:text-zinc-900 hover:opacity-90 transition-opacity font-semibold cursor-pointer"
-              >
-                Send Message
-                <Send className="w-4 h-4" />
-              </button>
-            </form>
+            <ContactForm />
           </div>
         </div>
       </section>

@@ -102,16 +102,16 @@ This step-by-step checklist serves as the tracking board for future agents. Mark
   - Create tables for `profiles`, `projects`, `blogs`, `skills`, `leadership`, and `contact_messages`.
 - [ ] Configure Row-Level Security (RLS) policies for each table.
 - [ ] Create a storage bucket `portfolio-assets` and define public read & write constraints.
-- [ ] Add the Supabase initialization files (`src/utils/supabase/client.ts`, `server.ts`, and `middleware.ts`).
+- [x] Add the Supabase initialization files (`src/utils/supabase/client.ts`, `server.ts`, and `middleware.ts`).
 
 ### Phase 4: Dynamic Project Catalog & Blog Sections [Priority: P1]
-- [ ] Set up the dynamic projects route (`/projects` & `/projects/[slug]`):
-  - [ ] Query and display projects from Supabase.
-  - [ ] Implement category/tag client-side filtering.
-  - [ ] Render dynamic detail case studies featuring problem/solution statements and repository links.
-- [ ] Set up the dynamic blogs route (`/blog` & `/blog/[slug]`):
-  - [ ] Display articles queried from the Supabase database.
-  - [ ] Install and configure an MDX/Markdown parsing utility (e.g., `next-mdx-remote` or `marked`) with custom React styling.
+- [x] Set up the dynamic projects route (`/projects` & `/projects/[slug]`):
+  - [x] Query and display projects from Supabase.
+  - [x] Implement category/tag client-side filtering.
+  - [x] Render dynamic detail case studies featuring problem/solution statements and repository links.
+- [x] Set up the dynamic blogs route (`/blog` & `/blog/[slug]`):
+  - [x] Display articles queried from the Supabase database.
+  - [x] Install and configure an MDX/Markdown parsing utility (e.g., `next-mdx-remote` or `marked`) with custom React styling.
 
 ### Phase 5: Admin Panel & Form Integration [Priority: P2]
 - [ ] Set up Admin Authentication:
